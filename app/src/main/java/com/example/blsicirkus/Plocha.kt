@@ -1,52 +1,54 @@
 package com.example.blsicirkus
 
-import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Point
 import android.graphics.PointF
-import android.graphics.drawable.Drawable
-import android.util.AttributeSet
 import android.view.MotionEvent
-import androidx.core.content.ContextCompat
 import com.example.blsicirkus.Graph.Graf
-import com.example.blsicirkus.engine.SFView
+import com.example.blsicirkus.engine.ISceneContext
+import com.example.blsicirkus.engine.Scene
 
-class Plocha (ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs) {
+class Plocha: Scene {
+    var graf0: Graf? = null
+    var done_btn: CircleButton? = null
 
-    val done_0: Drawable = ContextCompat.getDrawable(context, R.drawable.done_0)!!
-    val done_1: Drawable = ContextCompat.getDrawable(context, R.drawable.done_1)!!
-    val graf0 = Graf(this, PointF(0.1f, 0.2f))
-    val done_btn = CircleButton(PointF(0.92f, 0.18f), 0.18f, done_0, done_1, {
-        graf0.change_uloha(Uloha.generate())
-    })
+    var sceneContext: ISceneContext? = null
 
-    init {
-        graf0.change_uloha(Uloha.generate())
+    override fun onAttach(sceneContext: ISceneContext) {
+        this.sceneContext = sceneContext
+
+        graf0 = Graf(sceneContext, PointF(0.1f, 0.2f), PointF(.8f, .8f))
+        graf0?.change_uloha(Uloha.generate())
 //        graf0.disabled = true
+
+        done_btn = CircleButton(sceneContext, PointF(0.92f, 0.18f), 0.18f,
+            sceneContext.get_drawable(R.drawable.done_0),
+            sceneContext.get_drawable(R.drawable.done_1),
+            {
+            graf0?.change_uloha(Uloha.generate())
+        })
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        // update w, h for elements
-        graf0.setSize ((0.8*w).toInt(), (0.8*h).toInt())
-        done_btn.setSize (w, h)
+    override fun onDetach() {
+    }
+
+    override fun onSizeChanged(w: Int, h: Int) {
+        graf0?.onSizeChanged()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        graf0.onTouchEvent(event)
-        done_btn.onTouchEvent(event)
+        graf0?.onTouchEvent(event)
+        done_btn?.onTouchEvent(event)
         return true
     }
 
     override fun update() {
-        graf0.update()
+        graf0?.update()
     }
 
     override fun handledraw(canvas: Canvas) {
-        canvas.drawColor(resources.getColor(R.color.yellow3))
-        graf0.draw(canvas)
-        done_btn.draw(canvas)
+        if (sceneContext == null) return
+        canvas.drawColor(sceneContext!!.get_color(R.color.yellow3))
+        graf0?.draw(canvas)
+        done_btn?.draw(canvas)
     }
-
 }

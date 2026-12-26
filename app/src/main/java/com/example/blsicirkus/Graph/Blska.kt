@@ -11,7 +11,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-class Blska (val graf: Graf, val img: Drawable, val draggable: Boolean) {
+class Blska (val graf: Graf, val img: Drawable, val draggable: Boolean, val id: Int) {
     val SHOW_HITBOX = false
 
     val size = 0.2f
@@ -44,6 +44,7 @@ class Blska (val graf: Graf, val img: Drawable, val draggable: Boolean) {
 
     fun draw (canvas: Canvas, p: Point) {
         last_pt = if (drag == null) p else drag!!
+        if (!draggable) return
         val pt = current_pos
         // outline
         val selected: Blska? = graf.selected

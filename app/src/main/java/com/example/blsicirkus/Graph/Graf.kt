@@ -1,58 +1,49 @@
 package com.example.blsicirkus.Graph
 
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.toPoint
+import com.example.blsicirkus.engine.ISceneContext
 import com.example.blsicirkus.R
-import com.example.blsicirkus.engine.SFView
 import com.example.blsicirkus.Uloha
 import com.example.blsicirkus.Utils
-import kotlin.math.cos
-import kotlin.math.abs
 import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.PI
-import kotlin.math.atan2
 
-class Graf(val view: SFView, val Uorigin: PointF) {
+class Graf(val sceneContext: ISceneContext, val UOrigin: PointF, val USize: PointF) {
     private val lock = Any()
     private val vrchol_img: Drawable =
-        ContextCompat.getDrawable(view.context, R.drawable.vrchol)!!
+        sceneContext.get_drawable(R.drawable.vrchol)
     val blska_outline_img: Drawable =
-        ContextCompat.getDrawable(view.context, R.drawable.blska_outline)!!
+        sceneContext.get_drawable(R.drawable.blska_outline)
     private val blska_noleter_img: Drawable =
-        ContextCompat.getDrawable(view.context, R.drawable.blska_noleter)!!
+        sceneContext.get_drawable(R.drawable.blska_noleter)
     private val blsky_img: List<Drawable> = listOf(
-        ContextCompat.getDrawable(view.context, R.drawable.blska1)!!,
-        ContextCompat.getDrawable(view.context, R.drawable.blska2)!!,
-        ContextCompat.getDrawable(view.context, R.drawable.blska3)!!,
-        ContextCompat.getDrawable(view.context, R.drawable.blska4)!!,
-        ContextCompat.getDrawable(view.context, R.drawable.blska5)!!,
-        ContextCompat.getDrawable(view.context, R.drawable.blska6)!!,
+        sceneContext.get_drawable(R.drawable.blska1),
+        sceneContext.get_drawable(R.drawable.blska2),
+        sceneContext.get_drawable(R.drawable.blska3),
+        sceneContext.get_drawable(R.drawable.blska4),
+        sceneContext.get_drawable(R.drawable.blska5),
+        sceneContext.get_drawable(R.drawable.blska6),
     )
 
     val PRECHODY_COLORS = listOf(
-        view.resources.getColor(R.color.red2),
-        view.resources.getColor(R.color.blue01),
-        view.resources.getColor(R.color.green1),
+        sceneContext.get_color(R.color.red2),
+        sceneContext.get_color(R.color.blue01),
+        sceneContext.get_color(R.color.green1),
     )
     val self_sipky = mapOf (
-        view.resources.getColor(R.color.red2) to ContextCompat.getDrawable(view.context, R.drawable.arrow_self_0)!!,
-        view.resources.getColor(R.color.blue01) to ContextCompat.getDrawable(view.context, R.drawable.arrow_self_1)!!,
-        view.resources.getColor(R.color.green1) to ContextCompat.getDrawable(view.context, R.drawable.arrow_self_2)!!,
+        sceneContext.get_color(R.color.red2)   to sceneContext.get_drawable(R.drawable.arrow_self_0),
+        sceneContext.get_color(R.color.blue01) to sceneContext.get_drawable(R.drawable.arrow_self_1),
+        sceneContext.get_color(R.color.green1) to sceneContext.get_drawable(R.drawable.arrow_self_2),
     )
     val sipky_heads = mapOf (
-        view.resources.getColor(R.color.red2) to ContextCompat.getDrawable(view.context, R.drawable.arrow_head_0)!!,
-        view.resources.getColor(R.color.blue01) to ContextCompat.getDrawable(view.context, R.drawable.arrow_head_1)!!,
-        view.resources.getColor(R.color.green1) to ContextCompat.getDrawable(view.context, R.drawable.arrow_head_2)!!,
-//        view.resources.getColor(R.color.purple1) to ContextCompat.getDrawable(view.context, R.drawable.arrow_head_3)!!,
+        sceneContext.get_color(R.color.red2)   to sceneContext.get_drawable(R.drawable.arrow_head_0),
+        sceneContext.get_color(R.color.blue01) to sceneContext.get_drawable(R.drawable.arrow_head_1),
+        sceneContext.get_color(R.color.green1) to sceneContext.get_drawable(R.drawable.arrow_head_2),
+//        sceneContext.get_color(R.color.purple1)to sceneContext.get_drawable(R.drawable.arrow_head_3),
     )
 
     var disabled = false
@@ -63,9 +54,18 @@ class Graf(val view: SFView, val Uorigin: PointF) {
     var W: Int = 1
     var H: Int = 1
 
+    init {
+        onSizeChanged()
+    }
+
+    fun onSizeChanged () {
+        W = (USize.x * sceneContext.W).toInt()
+        H = (USize.y * sceneContext.H).toInt()
+    }
+
     fun get_posun_sipky (id: Int) = id*min(W, H)*0.04f
-    fun get_origin_x () = Uorigin.x * view.W.toFloat()
-    fun get_origin_y () = Uorigin.y * view.H.toFloat()
+    fun get_origin_x () = UOrigin.x * sceneContext.W.toFloat()
+    fun get_origin_y () = UOrigin.y * sceneContext.H.toFloat()
 
     fun get_vrchol_center (i: Int) : Point {
         return PointF(uloha!!.shape[i].x*W, uloha!!.shape[i].y*H).toPoint()
@@ -116,6 +116,7 @@ class Graf(val view: SFView, val Uorigin: PointF) {
     }
 
     fun update() {
+        onSizeChanged() // todo: nemusi byt takto len treba najst krajsie miesto
         synchronized(lock) {
             for (b in blsky) {
                 b.move()
@@ -165,7 +166,7 @@ class Graf(val view: SFView, val Uorigin: PointF) {
                 var img = blska_noleter_img
                 if (u.mask[i] == 1)
                     img = blsky_img[u.state[i]]
-                blsky.add(Blska(this@Graf, img, u.mask[i] == 1))
+                blsky.add(Blska(this@Graf, img, u.mask[i] == 1, i))
             }
 
             arrows = mutableListOf()
@@ -180,10 +181,14 @@ class Graf(val view: SFView, val Uorigin: PointF) {
         }
     }
 
-    fun setSize (nW: Int, nH: Int) {
-       W = nW
-       H = nH
+    fun reset_stav_ulohy () {
+        synchronized(lock) {
+            val u = uloha!!
+            u.state = (0..<(u.target.size)).toMutableList()
+            blsky.sortBy { it.id }
+        }
     }
+
 
     fun swap_blsky (a: Blska, b: Blska) {
         val i1 = blsky.indexOf(a)

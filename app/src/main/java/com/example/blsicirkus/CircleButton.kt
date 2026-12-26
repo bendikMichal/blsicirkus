@@ -7,15 +7,16 @@ import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
+import com.example.blsicirkus.engine.ISceneContext
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-class CircleButton (val pos: PointF, val size: Float, val image: Drawable, val image_clicked: Drawable, val onPressed: () -> Unit, var disabled: Boolean = false) {
+class CircleButton (val sceneContext: ISceneContext, val pos: PointF, val size: Float, val image: Drawable, val image_clicked: Drawable, val onPressed: () -> Unit, var disabled: Boolean = false) {
     val SHOW_HITBOX = false
     var pressed = false
-    var W: Int = 1
-    var H: Int = 1
+    val W: Int get() = sceneContext.W
+    val H: Int get() = sceneContext.H
     fun getR () = size*min(W, H)/2
 
     fun isIn (px: Float, py: Float): Boolean {
@@ -49,11 +50,6 @@ class CircleButton (val pos: PointF, val size: Float, val image: Drawable, val i
             }
         }
         return false
-    }
-
-    fun setSize (nW: Int, nH: Int) {
-        W = nW
-        H = nH
     }
 
     fun update() {
