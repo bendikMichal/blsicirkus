@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Point
 import com.example.blsicirkus.engine.ISceneContext
 import kotlin.math.max
+import kotlin.math.min
 
 class Zadavac(val sceneContext: ISceneContext, var povely: List<Int>) {
     val W: Int get() = sceneContext.W
@@ -46,10 +47,11 @@ class Zadavac(val sceneContext: ISceneContext, var povely: List<Int>) {
         Utils.draw_fit(W, H, canvas, zadavac_img, zadavac_pos, zadavac_size)
 
         for (i in 0..<(shown_povely_count)) {
-            val povel_pos = Point((W * (0.48f + i*0.055f)).toInt(), (H * 0.15f).toInt())
-            povely_size_decrease[i] *= 0.7f
             val size = max(.0f, povel_size - povely_size_decrease[i])
+            val m = min(W, H)
+            val povel_pos = Point((W * 0.4f + zadavac_size*m + (1.1f*i*povel_size*m)).toInt(), (H * 0.15f).toInt())
             Utils.draw_fit(W, H, canvas, povely_imgs[povely[i]], povel_pos, size)
+            povely_size_decrease[i] *= 0.7f
         }
 
     }

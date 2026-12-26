@@ -39,7 +39,7 @@ class Arrow (val graf: Graf, val origin_from: Int, val origin_to: Int, val color
             //                                                magia co vznikla testovanim   vvvvvvvvvvvvvvvvvvvv
             val center_angle = atan2((H/2-to.y).toDouble(), (W/2-to.x).toDouble())-PI*1.2+posun_sipky/25
             // posun aby sipka nebola vo vrchole
-            val sz = min(W, H)*0.00018f
+            val sz = 0.14f
             val xoff = (sz*1.2*cos(center_angle)).toFloat()
             val yoff = (sz*sin(center_angle)).toFloat()
             Utils.draw_fit(W, H, canvas, sipka, from, 0.12f, xoff = xoff, yoff = yoff, angle = center_angle)
@@ -69,7 +69,7 @@ class Arrow (val graf: Graf, val origin_from: Int, val origin_to: Int, val color
         }
         val p = Paint().apply {
             style = Paint.Style.STROKE
-            strokeWidth = 12f
+            strokeWidth = min(W, H)*(12f/900f)
             color = this@Arrow.color
         }
 
