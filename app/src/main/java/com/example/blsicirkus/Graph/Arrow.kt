@@ -25,7 +25,7 @@ class Arrow (val graf: Graf, val origin_from: Int, val origin_to: Int, val color
 
         val angle = atan2((from.y-to.y).toDouble(), (from.x-to.x).toDouble())
         val angle90 = angle+PI/2.0
-        val size = min(W, H)*0.11
+        val size = Utils.unit(W, H)*0.11
         // offset aby sipky neboli vnutri vrcholov
         val offx = -cos(angle)*size
         val offy = -sin(angle)*size
@@ -58,7 +58,7 @@ class Arrow (val graf: Graf, val origin_from: Int, val origin_to: Int, val color
             (from.y+to.y)/2f
         )
         val center_angle = atan2(ctrl.y- (H/2), ctrl.x- (W/2))
-        val inc = min(W, H)*0.05
+        val inc = Utils.unit(W, H)*0.05
         ctrl.x += (cos(center_angle)*inc).toInt()
         ctrl.y += (sin(center_angle)*inc).toInt()
 
@@ -69,7 +69,7 @@ class Arrow (val graf: Graf, val origin_from: Int, val origin_to: Int, val color
         }
         val p = Paint().apply {
             style = Paint.Style.STROKE
-            strokeWidth = min(W, H)*(12f/900f)
+            strokeWidth = Utils.unit(W, H)*(12f/900f)
             color = this@Arrow.color
         }
 

@@ -18,7 +18,7 @@ class Blska (val graf: Graf, val img: Drawable, val draggable: Boolean, val id: 
     var drag: Point? = null
     var last_pt: Point? = null
     var current_pos: Point = Point(graf.W/2, graf.H/2)
-    fun getR () = size*min(graf.W, graf.H)*0.8f
+    fun getR () = size*Utils.unit(graf.W, graf.H)*0.8f
 
     fun move () {
         if (last_pt == null) return

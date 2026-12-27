@@ -17,7 +17,7 @@ class CircleButton (val sceneContext: ISceneContext, val pos: PointF, val size: 
     var pressed = false
     val W: Int get() = sceneContext.W
     val H: Int get() = sceneContext.H
-    fun getR () = size*min(W, H)/2
+    fun getR () = size*sceneContext.unit()/2
 
     fun isIn (px: Float, py: Float): Boolean {
         val x = pos.x*W

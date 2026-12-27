@@ -43,13 +43,16 @@ class Zadavac(val sceneContext: ISceneContext, var povely: List<Int>) {
     }
 
     fun draw(canvas: Canvas) {
-        val zadavac_pos = Point((W * 0.4f).toInt(), (H * (0.13f+yoff)).toInt())
+        val m = sceneContext.unit()
+        val final_width = m*zadavac_size + povely.size*povel_size*m*.9f
+        val startx = (W*0.5f) - final_width/2
+
+        val zadavac_pos = Point(startx.toInt(), (H * (0.13f+yoff)).toInt())
         Utils.draw_fit(W, H, canvas, zadavac_img, zadavac_pos, zadavac_size)
 
         for (i in 0..<(shown_povely_count)) {
             val size = max(.0f, povel_size - povely_size_decrease[i])
-            val m = min(W, H)
-            val povel_pos = Point((W * 0.4f + zadavac_size*m + (1.1f*i*povel_size*m)).toInt(), (H * 0.15f).toInt())
+            val povel_pos = Point((startx + zadavac_size*m + (1.1f*i*povel_size*m)).toInt(), (H * 0.15f).toInt())
             Utils.draw_fit(W, H, canvas, povely_imgs[povely[i]], povel_pos, size)
             povely_size_decrease[i] *= 0.7f
         }

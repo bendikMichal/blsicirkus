@@ -63,7 +63,7 @@ class Graf(val sceneContext: ISceneContext, val UOrigin: PointF, val USize: Poin
         H = (USize.y * sceneContext.H).toInt()
     }
 
-    fun get_posun_sipky (id: Int) = id*min(W, H)*0.04f
+    fun get_posun_sipky (id: Int) = id* Utils.unit(W, H) *0.04f
     fun get_origin_x () = UOrigin.x * sceneContext.W.toFloat()
     fun get_origin_y () = UOrigin.y * sceneContext.H.toFloat()
 

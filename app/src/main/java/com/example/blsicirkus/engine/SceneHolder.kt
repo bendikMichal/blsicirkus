@@ -6,7 +6,10 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import androidx.core.content.ContextCompat
+import com.example.blsicirkus.Utils
 import com.example.blsicirkus.ZadanieTypA
+import kotlin.math.max
+import kotlin.math.min
 
 class SceneHolder(ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs), ISceneContext {
 
@@ -20,6 +23,9 @@ class SceneHolder(ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs), ISce
     }
     override fun get_color(id: Int): Int{
         return colors.getOrPut(id) { this@SceneHolder.resources.getColor(id, null) }
+    }
+    override fun unit (): Int {
+        return Utils.unit(W, H)
     }
 
     var scenes = mutableListOf<Scene>(ZadanieTypA())

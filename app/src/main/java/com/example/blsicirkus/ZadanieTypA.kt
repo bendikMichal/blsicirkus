@@ -21,12 +21,19 @@ class ZadanieTypA: Scene {
 
     var sceneContext: ISceneContext? = null
 
+    val done_size = 0.18f
+    val reset_size = 0.15f
     fun new_uloha () {
         val u = Uloha.generate_uroven1()
         graf0?.change_uloha(u)
         zadavac?.change_povely(u.riesenie)
     }
 
+    fun reset_button_y (): Float {
+        if (sceneContext == null) return .0f
+        val unit = sceneContext?.unit() ?: 1
+        return 0.18f+(done_size/2+reset_size/2)*1.3f*unit/sceneContext!!.H
+    }
     override fun onAttach(sceneContext: ISceneContext) {
         this.sceneContext = sceneContext
 
@@ -54,7 +61,7 @@ class ZadanieTypA: Scene {
         graf0?.change_uloha(Uloha.generate_uroven1())
 //        graf0.disabled = true
 
-        done_btn = CircleButton(sceneContext, PointF(0.92f, 0.18f), 0.18f,
+        done_btn = CircleButton(sceneContext, PointF(0.92f, 0.18f), done_size,
             sceneContext.get_drawable(R.drawable.done_0),
             sceneContext.get_drawable(R.drawable.done_1),
             {
@@ -62,7 +69,8 @@ class ZadanieTypA: Scene {
                 done_popup = if (correct) correct_popup else wrong_popup
             }
         )
-        reset_btn = CircleButton(sceneContext, PointF(0.92f, 0.39f), 0.15f,
+        reset_btn = CircleButton(sceneContext, PointF(0.92f, reset_button_y()),
+            reset_size,
             sceneContext.get_drawable(R.drawable.reset_0),
             sceneContext.get_drawable(R.drawable.reset_1),
             {
@@ -76,6 +84,7 @@ class ZadanieTypA: Scene {
     }
 
     override fun onSizeChanged(w: Int, h: Int) {
+        reset_btn?.pos?.y = reset_button_y()
         graf0?.onSizeChanged()
     }
 
@@ -92,6 +101,7 @@ class ZadanieTypA: Scene {
     }
 
     override fun update() {
+        reset_btn?.pos?.y = reset_button_y()
         graf0?.update()
         zadavac?.update()
         done_popup?.update()

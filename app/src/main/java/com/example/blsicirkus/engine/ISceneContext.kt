@@ -10,4 +10,5 @@ interface ISceneContext {
     public fun request_scene_change (id: Int)
     public var W: Int
     public var H: Int
+    fun unit (): Int
 }
