@@ -8,14 +8,13 @@ import android.view.MotionEvent
 import androidx.core.content.ContextCompat
 import com.example.blsicirkus.Utils
 import com.example.blsicirkus.ZadanieTypA
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.max
 import kotlin.math.min
 
 class SceneHolder(ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs), ISceneContext {
-
-    enum class SCENES (val id: Int) {
-        TYPE_A(0)
-    }
     val assets = mutableMapOf<Int, Drawable>()
     val colors = mutableMapOf<Int, Int>()
     override fun get_drawable(id: Int): Drawable {
@@ -28,7 +27,11 @@ class SceneHolder(ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs), ISce
         return Utils.unit(W, H)
     }
 
-    var scenes = mutableListOf<Scene>(ZadanieTypA())
+    override var coroutineScopeDefault: CoroutineScope = CoroutineScope(Dispatchers.Default)
+
+    var scenes = mutableListOf<Scene>(
+        ZadanieTypA(1)
+    )
     var active_scene_id = -1
     var scene_q = mutableListOf<Int>()
 
@@ -53,6 +56,7 @@ class SceneHolder(ctx: Context, attrs: AttributeSet) : SFView (ctx, attrs), ISce
             scene_q.add(id)
         }
     }
+
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)

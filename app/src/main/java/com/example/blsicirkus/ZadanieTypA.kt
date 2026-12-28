@@ -9,24 +9,39 @@ import android.view.MotionEvent
 import com.example.blsicirkus.engine.ISceneContext
 import com.example.blsicirkus.engine.Scene
 import com.example.blsicirkus.Graph.Graf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class ZadanieTypA: Scene {
-    var graf0: Graf? = null
-    var done_btn: CircleButton? = null
-    var reset_btn: CircleButton? = null
-    var zadavac: Zadavac? = null
-    var wrong_img: Drawable? = null
-    var correct_img: Drawable? = null
-    var done_popup: ImagePopup? = null
-
-    var sceneContext: ISceneContext? = null
+class ZadanieTypA (val uroven: Int): Scene {
 
     val done_size = 0.18f
     val reset_size = 0.15f
+    var wrong_img: Drawable? = null
+    var correct_img: Drawable? = null
+
+    var graf0: Graf? = null
+    var done_btn: CircleButton? = null
+    var reset_btn: CircleButton? = null
+    var home_btn: CircleButton? = null
+    var zadavac: Zadavac? = null
+    var correct_popup: ImagePopup? = null
+    var wrong_popup: ImagePopup? = null
+    var done_popup: ImagePopup? = null
+    var progress_bar: ProgressBar? = null
+
+    var sceneContext: ISceneContext? = null
+
     fun new_uloha () {
-        val u = Uloha.generate_uroven1()
-        graf0?.change_uloha(u)
-        zadavac?.change_povely(u.riesenie)
+        sceneContext?.coroutineScopeDefault?.launch {
+            val u = Uloha.generate_uroven(uroven, progress_bar?.percentage ?: 0f)
+            withContext(Dispatchers.Main) {
+                graf0?.change_uloha(u)
+                zadavac?.change_povely(u.riesenie)
+            }
+        }
     }
 
     fun reset_button_y (): Float {
@@ -40,7 +55,7 @@ class ZadanieTypA: Scene {
         wrong_img = sceneContext.get_drawable(R.drawable.wrong)
         correct_img = sceneContext.get_drawable(R.drawable.correct)
 
-        val correct_popup = ImagePopup(sceneContext, 1.0f, correct_img!!,
+        correct_popup = ImagePopup(sceneContext, 1.0f, correct_img!!,
             PointF(0.85f, 0.5f),
             sceneContext.get_drawable(R.drawable.done_0),
             sceneContext.get_drawable(R.drawable.done_1))
@@ -48,7 +63,7 @@ class ZadanieTypA: Scene {
                 done_popup = null
                 new_uloha()
             }
-        val wrong_popup = ImagePopup(sceneContext, 1.0f, wrong_img!!,
+        wrong_popup = ImagePopup(sceneContext, 1.0f, wrong_img!!,
             PointF(0.85f, 0.5f),
             sceneContext.get_drawable(R.drawable.reset_0),
             sceneContext.get_drawable(R.drawable.reset_1))
@@ -56,9 +71,10 @@ class ZadanieTypA: Scene {
                 done_popup = null
                 graf0?.reset_stav_ulohy()
             }
+        progress_bar = ProgressBar(sceneContext, PointF(0.5f, 0.1f), 0.8f)
 
         graf0 = Graf(sceneContext, PointF(0.1f, 0.2f), PointF(.8f, .8f))
-        graf0?.change_uloha(Uloha.generate_uroven1())
+        graf0?.change_uloha(Uloha.generate())
 //        graf0.disabled = true
 
         done_btn = CircleButton(sceneContext, PointF(0.92f, 0.18f), done_size,
@@ -66,6 +82,7 @@ class ZadanieTypA: Scene {
             sceneContext.get_drawable(R.drawable.done_1),
             {
                 val correct = graf0?.uloha?.check_correct() ?: false
+                if (correct) progress_bar?.percentage += 1f/Uloha.get_uroven_min_uloh(uroven)
                 done_popup = if (correct) correct_popup else wrong_popup
             }
         )
@@ -77,7 +94,17 @@ class ZadanieTypA: Scene {
                 graf0?.reset_stav_ulohy()
         })
 
+        home_btn = CircleButton(sceneContext, PointF(0.08f, 0.18f), done_size,
+            sceneContext.get_drawable(R.drawable.home_0),
+            sceneContext.get_drawable(R.drawable.home_1),
+            {
+                progress_bar?.percentage = 0f
+            }
+        )
+
         zadavac = Zadavac(sceneContext, graf0!!.uloha!!.riesenie)
+
+        new_uloha()
     }
 
     override fun onDetach() {
@@ -97,6 +124,7 @@ class ZadanieTypA: Scene {
         graf0?.onTouchEvent(event)
         done_btn?.onTouchEvent(event)
         reset_btn?.onTouchEvent(event)
+        home_btn?.onTouchEvent(event)
         return true
     }
 
@@ -105,6 +133,7 @@ class ZadanieTypA: Scene {
         graf0?.update()
         zadavac?.update()
         done_popup?.update()
+        progress_bar?.update()
     }
 
     override fun handledraw(canvas: Canvas) {
@@ -115,6 +144,7 @@ class ZadanieTypA: Scene {
         if (done_popup == null) {
             done_btn?.draw(canvas)
             reset_btn?.draw(canvas)
+            home_btn?.draw(canvas)
             zadavac?.draw(canvas)
 
             canvas.drawText("Odhad. narocnost (0-1): ${String.format("%.2f", Uloha.get_difficulty_uroven1(graf0!!.uloha!!))}",
@@ -127,6 +157,8 @@ class ZadanieTypA: Scene {
 
         else {
             done_popup?.draw(canvas)
+            if (done_popup == correct_popup) progress_bar?.draw(canvas)
         }
+
     }
 }

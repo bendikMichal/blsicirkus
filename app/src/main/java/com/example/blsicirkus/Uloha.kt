@@ -39,6 +39,10 @@ class Uloha (var prechody: List<List<Int>>, var target: List<Int>, var riesenie:
         val UROVEN_1_MAX_DLZKA_RIESENIA = 5
         val UROVEN_1_MAX_POCET_FARIEB = 2
 
+        fun get_uroven_min_uloh(uroven: Int): Int {
+            return 15
+        }
+
         fun apply_riesenie (riesenie: List<Int>, prechody: List<List<Int>>): List<Int> {
             var res: MutableList<Int> = (0..<(prechody[0].size)).toMutableList()
             for (prechod_id in riesenie) {
@@ -71,6 +75,32 @@ class Uloha (var prechody: List<List<Int>>, var target: List<Int>, var riesenie:
             val mask = (0..<n).map { if (it < blsky_cnt) 1 else 0 }.shuffled()
 
             return Uloha(prechody.toList(), (0..<n).toList(), listOf(), mask)
+        }
+
+        fun generate_uroven (uroven: Int, percentage: Float): Uloha {
+            var min_difficulty: Float = percentage-0.10f
+            var max_difficulty: Float = percentage+0.15f
+            if (percentage >= 1) {
+                min_difficulty = 0.4f
+                max_difficulty = 1f
+            }
+
+            val attempts = 150
+
+            when (uroven) {
+                1 -> {
+                    while (true) {
+                        var u = generate_uroven1()
+                        for (i in 0..attempts) {
+                            val d = get_difficulty_uroven1(u)
+                            if (min_difficulty <= d && d <= max_difficulty) return u
+                            u = generate_uroven1()
+                        }
+                        max_difficulty += 0.05f
+                    }
+                }
+                else -> return generate()
+            }
         }
 
         fun generate_uroven1 (): Uloha {
